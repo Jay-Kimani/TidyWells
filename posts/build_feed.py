@@ -82,7 +82,7 @@ if __name__ == "__main__":
     a.write_text(t[:i] + "\n" + snaps_html(snaps) + "\n" + t[j:], encoding="utf-8")
     # sitemap + robots (search engines)
     base = "https://tidywells.com"
-    pages = ["", "tools.html", "decline.html", "explore.html", "analysis.html", "glossary.html", "methods.html", "guide.html", "about.html", "data.html", "clean.html", "scorecard.html", "revisions.html", "didnt-work.html", "corrections.html", "terms.html", "shop.html", ""] + sorted(x.name for x in (ROOT / "docs").glob("product-*.html"))
+    pages = ["", "tools.html", "decline.html", "explore.html", "analysis.html", "glossary.html", "methods.html", "guide.html", "about.html", "data.html", "clean.html", "scorecard.html", "revisions.html", "didnt-work.html", "corrections.html", "terms.html", ""]
     urls = [(f"{base}/{pg}", None) for pg in pages] + [(f"{base}/posts/{p['slug']}.html", p["date"]) for p in posts]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for u, d in urls:
@@ -267,7 +267,6 @@ if __name__ == "__main__":
             ("clean.html", "File cleaner", "Clean a regulator file in your browser"),
             ("guide.html", "Data guide", "How the regulator files work"),
             ("glossary.html", "Glossary", "Oil and gas terms in plain words")]),
-        ("link", "Shop", "shop.html", "shopbtn"),
         ("menu", "About", "about", [
             ("about.html", "About Tidywells", "Who builds it and why"),
             ("methods.html", "Methods", "Sources, rules and limits"),
@@ -275,11 +274,11 @@ if __name__ == "__main__":
             ("revisions.html", "Data revisions", "What the regulators changed after publishing"),
             ("didnt-work.html", "What didn't work", "Negative results and mistakes we found")]),
     ]
-    GROUP_OF = {"index.html": "index.html", "analysis.html": "analysis.html", "shop.html": "shop.html",
+    GROUP_OF = {"index.html": "index.html", "analysis.html": "analysis.html",
                 "tools.html": "tools", "decline.html": "tools", "explore.html": "tools", "clean.html": "tools", "data.html": "tools", "guide.html": "tools", "glossary.html": "tools",
                 "about.html": "about", "methods.html": "about", "scorecard.html": "about", "revisions.html": "about", "didnt-work.html": "about", "corrections.html": "about", "terms.html": "about"}
     def nav_html(prefix, cur):
-        grp = GROUP_OF.get(cur) or ("shop.html" if cur.startswith("product-") else None)
+        grp = GROUP_OF.get(cur)
         out = [f'<div class="util"><div><a href="{prefix}data.html">Open data</a>'
                f'<a href="https://doi.org/10.5281/zenodo.23969867" target="_blank" rel="noopener" title="Cite the Tidywells dataset (Zenodo DOI 10.5281/zenodo.23969867)">Cite (DOI)</a>'
                f'<a href="https://medium.com/@tidywells" target="_blank" rel="noopener">Medium</a>'
@@ -300,8 +299,6 @@ if __name__ == "__main__":
         out.append('<button id="theme">Theme</button></nav></header>')
         return "".join(out)
     import importlib.util, json as _json
-    _sp = importlib.util.spec_from_file_location("build_shop_mod", ROOT / "shop" / "build_shop.py")
-    BSHOP = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(BSHOP)
     def ld_json(name):
         base = "https://tidywells.com"
         if name == "data.html":
@@ -359,8 +356,6 @@ if __name__ == "__main__":
             t = t.replace("</head>", "<!--LD-->" + ld_json(f.name) + "<!--/LD-->\n</head>", 1)
         t = re.sub(r"<!--PRO-->.*?<!--/PRO-->\n?", "", t, flags=re.S)
         t = re.sub(r' &middot; <a href="[^"]*pro\.html">Pro data pack</a>| · <a href="[^"]*pro\.html">Pro data pack</a>', "", t)
-        if "<footer" in t and f'>Shop</a>' not in t.rsplit("<footer", 1)[1]:
-            head_, foot_ = t.rsplit("<footer", 1)
-            t = head_ + "<footer" + foot_.replace(sub_a, sub_a + f' · <a href="{pref}shop.html">Shop</a>', 1)
+        t = re.sub(r' · <a href="[^"]*shop\.html">Shop</a>', "", t)
         if t != t0:
             f.write_text(t, encoding="utf-8")

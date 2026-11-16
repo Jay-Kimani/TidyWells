@@ -1,5 +1,4 @@
-// Email list with a 5% welcome code. Shows a slim offer bar on every page, the footer signup panel, and a note on product pages.
-// The code is public: anyone can use it. It is applied to the cart automatically by shop.js when visitors have joined on this device.
+// Free email list. Shows a slim signup bar on every page and a footer signup panel.
 (function () {
   var CODE = "WELCOME5", KEY = "tw_code";
   var action = window.TIDYWELLS_NEWSLETTER_ACTION || "";
@@ -25,7 +24,7 @@
     return fetch(action, { method: "POST", mode: "no-cors", body: body });
   }
   function okHtml() {
-    return 'You are in. Your code is <code>' + CODE + '</code>: 5% off your first order, applied at checkout on tidywells.com. Check your inbox to confirm your subscription.';
+    return 'You are in. Check your inbox to confirm your subscription.';
   }
   function wire(form, msg, after) {
     form.addEventListener("submit", function (e) {
@@ -46,12 +45,12 @@
     var bar = document.createElement("div"); bar.className = "tw-offer"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Welcome offer");
     var msg = document.createElement("span");
     if (joined()) {
-      msg.innerHTML = 'Your welcome code: <code>' + CODE + '</code> for 5% off your first order, applied at checkout.';
+      msg.innerHTML = 'You are subscribed. Thanks for reading.';
       bar.appendChild(msg);
     } else {
-      msg.innerHTML = '<b>Free analysis by email.</b> Join the list and get 5% off your first order.';
+      msg.innerHTML = '<b>Free analysis by email.</b> New pieces straight to your inbox.';
       bar.appendChild(msg);
-      var holder = document.createElement("span"); holder.innerHTML = formHtml("Get my code"); bar.appendChild(holder);
+      var holder = document.createElement("span"); holder.innerHTML = formHtml("Subscribe"); bar.appendChild(holder);
       wire(holder.firstChild, msg);
     }
     var x = document.createElement("button"); x.className = "x"; x.type = "button"; x.setAttribute("aria-label", "Close"); x.textContent = "×";
@@ -59,25 +58,14 @@
     document.body.insertBefore(bar, document.body.firstChild);
   }
 
-  // 2. note under the price on product pages
-  if (document.querySelector(".pview")) {
-    var pr = document.querySelector(".price");
-    if (pr && !document.querySelector(".tw-offer-note")) {
-      var n = document.createElement("p"); n.className = "tw-offer-note";
-      var show = function () { n.innerHTML = joined() ? 'Your code <b>' + CODE + '</b> takes 5% off your first order at checkout.' : '<b>5% off your first order</b> when you <a href="#subscribe">join the email list</a>.'; };
-      show(); document.addEventListener("tw-joined", show);
-      (pr.closest("p") || pr).insertAdjacentElement("afterend", n);
-    }
-  }
-
   // 3. footer panel
   var box = document.getElementById("subscribe"); if (!box) return;
   var html = '<div class="panel" style="margin:16px 0"><b>Get the analysis by email, free</b>' +
-    '<p style="margin:4px 0;font-size:14px;color:var(--muted)">New analysis about every two weeks, plus 5% off your first shop order. ';
+    '<p style="margin:4px 0;font-size:14px;color:var(--muted)">New analysis about every two weeks. Free. ';
   if (action) {
     html += 'Or use <a href="' + rss + '">RSS</a>.</p><div class="tw-ok" style="font-size:14px"></div>' +
-      '<form style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" name="email" required placeholder="you@example.com" aria-label="Email address" style="flex:1;min-width:200px"><button type="submit">Get my 5% code</button></form>' +
-      '<p style="margin:6px 0 0;font-size:12px;color:var(--muted)">By subscribing you agree to receive emails about new Tidywells posts and shop offers. Unsubscribe any time with the link in every email.</p>';
+      '<form style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" name="email" required placeholder="you@example.com" aria-label="Email address" style="flex:1;min-width:200px"><button type="submit">Subscribe</button></form>' +
+      '<p style="margin:6px 0 0;font-size:12px;color:var(--muted)">By subscribing you agree to receive emails about new Tidywells posts. Unsubscribe any time with the link in every email.</p>';
   } else {
     html += 'Follow by <a href="' + rss + '">RSS</a> (email signup coming soon).</p>';
   }
@@ -85,7 +73,7 @@
   box.innerHTML = html + '</div>';
   var f = box.querySelector("form"), m = box.querySelector(".tw-ok");
   if (f) {
-    if (joined()) { m.innerHTML = 'Your code: <code>' + CODE + '</code>, 5% off your first order.'; f.hidden = true; f.style.display = "none"; }
+    if (joined()) { m.innerHTML = 'You are subscribed. Thanks for reading.'; f.hidden = true; f.style.display = "none"; }
     else wire(f, m);
   }
 })();
